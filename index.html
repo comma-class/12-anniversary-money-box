@@ -77,6 +77,10 @@ details{font-size:13px;color:var(--gray);margin-top:8px}
 .done{text-align:center;padding:30px 0 10px}
 .done .big{font-size:28px;font-weight:800;color:var(--blue);margin:8px 0}
 .done .id{display:inline-block;background:var(--ink);color:#fff;padding:4px 14px;font-weight:700;letter-spacing:.06em}
+.due{display:flex;justify-content:space-between;align-items:center;background:#EEF3FB;border-radius:10px;padding:12px 16px;margin-bottom:12px;font-weight:700;color:var(--blue)}.due b{font-size:22px}
+.change{display:flex;justify-content:space-between;align-items:center;background:#FFF6E8;border-radius:10px;padding:14px 16px;margin:12px 0;font-weight:700;color:#8A4B0F}.change b{font-size:24px;color:#B4531A}.change.neg b{color:var(--red);font-size:16px}
+.chk{display:flex;gap:12px;align-items:center;border:1.5px solid #D9E0E8;background:#F6F8FA;border-radius:10px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer}.chk input{width:22px;height:22px}
+.chk:has(input:checked){border-color:#3C8D5A;background:#EEF8F0}
 .okpay{background:#EEF8F0;border:2px solid #3C8D5A;border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.8}
 .cash{background:#FFF6E8;border:2px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.8}
 pre.fb{white-space:pre-wrap;background:#F6F4EF;padding:12px;border-radius:8px;font-size:13px;text-align:left}
@@ -158,6 +162,14 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
           <div><label class="f" for="last5">帳號末五碼 <i>*</i></label><input type="text" id="last5" inputmode="numeric" maxlength="5" placeholder="例：12345"></div>
           <div><label class="f" for="payAmt">匯款金額 <i>*</i></label><input type="text" id="payAmt" inputmode="numeric" placeholder="例：1220"></div>
         </div>
+        <label class="chk" style="margin-top:12px"><input type="checkbox" id="transOk"> 已看過顧客的轉帳成功畫面</label>
+      </div>
+      <div id="cashBox" hidden style="margin-top:14px">
+        <div class="due">應收金額<b id="dueAmt"></b></div>
+        <label class="f" for="cashIn">實收金額 <i>*</i></label>
+        <input type="text" id="cashIn" inputmode="numeric" placeholder="輸入顧客給的金額">
+        <div class="change"><span>找零</span><b id="changeAmt">—</b></div>
+        <label class="chk"><input type="checkbox" id="cashOk"> 已收到現金並完成找零</label>
       </div>
       <div class="fields" style="margin-top:14px">
         <div class="full"><label class="f" for="memo">備註</label><textarea id="memo" rows="2" placeholder="其他需要告訴我們的事"></textarea></div>
@@ -171,7 +183,7 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
       </details>
       <div class="err" id="err"></div>
       <div style="text-align:center;margin-top:12px">
-        <button class="btn" id="submit" style="padding:14px 40px;font-size:18px">確認送出訂單</button>
+        <button class="btn" id="submit" style="padding:14px 40px;font-size:18px">完成訂單</button>
       </div>
     </div>
 
@@ -202,10 +214,10 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
   <div class="panel"><h3>訂購明細</h3><table class="sum" id="doneSum"></table></div>
   <div class="panel"><h3>取貨資訊</h3><div id="doneShip" style="font-size:15px;white-space:pre-line"></div></div>
   <div class="panel" id="donePayT">
-    <div class="okpay">🏦 <b>已收到您的匯款資料</b><br>帳號末五碼：<b id="doneL5"></b><br>匯款金額：<b id="doneAmt"></b><br><span class="muted">核對入帳後，訂單即正式成立。</span></div>
+    <div class="okpay">🏦 <b>匯款</b><br>帳號末五碼：<b id="doneL5"></b><br>匯款金額：<b id="doneAmt"></b><br><span class="muted">總部核對入帳後即完成。</span></div>
   </div>
   <div class="panel" id="donePayC" hidden>
-    <div class="cash">💵 <b>請於現場以現金繳費</b>，繳費後訂單才算正式成立。<br>應付金額：<b id="cashAmt"></b></div>
+    <div class="okpay">💵 <b>已收現金</b><br>實收：<b id="doneIn"></b><br>找零：<b id="doneChange"></b></div>
   </div>
   <div style="text-align:center;margin:10px 0 30px">
     <button class="btn ghost" id="dCopy">複製訂單內容</button> <span class="muted" id="dStatus"></span><br><br>
@@ -305,6 +317,7 @@ function refresh() {
   $('cartTotal').textContent = t.n ? fmt(t.total) : 'NT$ 0';
   $('goCheckout').disabled = !t.n;
   $('sumTable').innerHTML = sumHTML(t);
+  if (typeof calcChange === 'function' && $('cashIn')) calcChange();
   if (!t.n) $('checkout').hidden = true;
 }
 
@@ -324,11 +337,24 @@ $('school').innerHTML = '<option value="">請選擇（非班內生可略過）</
 $('pickSchool').innerHTML = '<option value="">請選擇取貨分校</option>' + SCHOOLS.map(s => `<option>${s}</option>`).join('');
 $('city').innerHTML = '<option value="">請選擇</option>' + CITIES.map(c => `<option>${c}</option>`).join('');
 $('shipNote').textContent = SHIP_FEE == null ? '運費另行通知' : SHIP_FEE === 0 ? '售價已含運費' : '運費 ' + money(SHIP_FEE);
+const num = id => Number(v(id).replace(/[,\s]/g, ''));
+function calcChange() {
+  const due = totals().total || 0, got = num('cashIn');
+  $('dueAmt').textContent = money(due);
+  const c = $('changeAmt').parentElement;
+  if (!v('cashIn')) { $('changeAmt').textContent = '—'; c.classList.remove('neg'); return; }
+  const diff = got - due;
+  c.classList.toggle('neg', diff < 0);
+  $('changeAmt').textContent = diff < 0 ? '還差 ' + money(-diff) : money(diff);
+}
 const payMethod = () => document.querySelector('input[name=pay]:checked')?.value || '';
 document.querySelectorAll('input[name=pay]').forEach(r => r.onchange = () => {
   $('transBox').hidden = payMethod() !== '匯款';
+  $('cashBox').hidden = payMethod() !== '現金';
+  calcChange();
   if (payMethod() === '匯款' && !v('payAmt') && totals().total) $('payAmt').value = totals().total;
 });
+$('cashIn').addEventListener('input', calcChange);
 $('carrier').addEventListener('input', () => { const c = $('carrier'); const u = c.value.toUpperCase(); if (u !== c.value) c.value = u; });
 
 document.querySelectorAll('input[name=pickup]').forEach(r => r.onchange = () => {
@@ -354,11 +380,15 @@ function validate() {
   if (pickup() === '分校自取') need('pickSchool');
   if (v('carrier')) need('carrier', /^\/[0-9A-Z.+\-]{7}$/.test(v('carrier')));
   if (!payMethod()) bad.push('payRadios');
+  if (payMethod() === '現金') { need('cashIn', /^\d+$/.test(v('cashIn').replace(/[,\s]/g, '')) && num('cashIn') >= (totals().total || 0)); if (!$('cashOk').checked) bad.push('cashOk'); }
+  if (payMethod() === '匯款' && !$('transOk').checked) bad.push('transOk');
   if (payMethod() === '匯款') { need('last5', /^\d{5}$/.test(v('last5'))); need('payAmt', /^\d{1,7}$/.test(v('payAmt').replace(/[,\s]/g, ''))); }
   const msgs = [];
   if (bad.includes('pickupRadios')) msgs.push('請選擇取貨方式');
   if (bad.includes('payRadios')) msgs.push('請選擇付款方式（匯款或現金）');
-  if (bad.some(b => b !== 'pickupRadios' && b !== 'payRadios')) msgs.push('請檢查標紅色的欄位');
+  if (bad.includes('cashOk')) msgs.push('請確認已收到現金並完成找零');
+  if (bad.includes('transOk')) msgs.push('請確認已看過轉帳成功畫面');
+  if (bad.some(b => !['pickupRadios', 'payRadios', 'cashOk', 'transOk'].includes(b))) msgs.push('請檢查標紅色的欄位');
   if (!$('agree').checked) msgs.push('請勾選同意個人資料蒐集告知');
   if (!totals().n) msgs.push('請先選擇作品');
   return { msgs, first: bad[0] };
@@ -380,7 +410,7 @@ $('submit').onclick = async () => {
   const payload = {
     orderId, buyer: v('buyer'), phone: v('phone'), email: v('email'), child: v('child'), school: v('school'),
     pickup: pickup(), rName: v('rName'), rPhone: v('rPhone'), zip: v('zip'), city: v('city'), addr: v('addr'), pickSchool: v('pickSchool'),
-    carrier: v('carrier'), payMethod: payMethod(), last5: payMethod() === '匯款' ? v('last5') : '', payAmt: payMethod() === '匯款' ? Number(v('payAmt').replace(/[,\s]/g, '')) : '', memo: v('memo'),
+    carrier: v('carrier'), payMethod: payMethod(), last5: payMethod() === '匯款' ? v('last5') : '', payAmt: payMethod() === '匯款' ? num('payAmt') : '', cashIn: payMethod() === '現金' ? num('cashIn') : '', change: payMethod() === '現金' ? num('cashIn') - (t.total || 0) : '', memo: v('memo'),
     items: t.L.map(l => ({ id: l.id, school: l.school, title: nameOf(l), qty: l.q, price: l.p })),
     shipFee: t.ship, total: t.total,
   };
@@ -388,7 +418,7 @@ $('submit').onclick = async () => {
   window._text = [`【逗點人存錢筒訂單】${orderId}`, `訂購人：${payload.buyer}　${payload.phone}`, `Email：${payload.email}`,
     ...(payload.child || payload.school ? [`孩子／分校：${payload.child} ${payload.school}`] : []), '',
     ...t.L.map(l => `・No.${l.id} ${nameOf(l)}（${l.school}）× ${l.q}`), `總金額：${fmt(t.total)}`, '', shipText(),
-    '', payload.payMethod === '現金' ? '付款方式：現金（現場繳費）' : `付款方式：匯款　末五碼 ${payload.last5}　金額 ${money(payload.payAmt)}`,
+    '', payload.payMethod === '現金' ? `付款方式：現金　實收 ${money(payload.cashIn)}　找零 ${money(payload.change)}` : `付款方式：匯款　末五碼 ${payload.last5}　金額 ${money(payload.payAmt)}`,
     ...(payload.carrier ? ['載具：' + payload.carrier] : []), ...(payload.memo ? ['備註：' + payload.memo] : [])].join('\n');
 
   if (!SHEET_URL) { $('fbMsg').textContent = '（預覽模式）尚未連接 Google 試算表，訂單還沒有送出。以下是這筆訂單的內容：'; $('fbText').textContent = window._text; $('fallback').hidden = false; $('fallback').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -410,7 +440,7 @@ $('submit').onclick = async () => {
     $('err').textContent = '送出失敗，請檢查網路後再試一次。';
     $('fbMsg').textContent = '送出失敗，訂單尚未被收到。可以先複製以下內容，傳給分校櫃檯或稍後再試。';
     $('fbText').textContent = window._text; $('fallback').hidden = false;
-  } finally { b.disabled = false; b.textContent = '確認送出訂單'; }
+  } finally { b.disabled = false; b.textContent = '完成訂單'; }
 };
 
 function showDone(orderId, t) {
@@ -420,7 +450,7 @@ function showDone(orderId, t) {
   $('doneShip').textContent = shipText();
   const cash = payMethod() === '現金';
   $('donePayT').hidden = cash; $('donePayC').hidden = !cash;
-  if (cash) $('cashAmt').textContent = fmt(t.total);
+  if (cash) { $('doneIn').textContent = money(num('cashIn')); $('doneChange').textContent = money(num('cashIn') - (t.total || 0)); }
   else { $('doneL5').textContent = v('last5'); $('doneAmt').textContent = money(Number(v('payAmt').replace(/[,\s]/g, ''))); }
   $('formView').hidden = true; $('cartbar').hidden = true; $('doneView').hidden = false;
   window.scrollTo({ top: 0 });
@@ -431,7 +461,7 @@ $('fbCopy').onclick = () => copyText($('fbStatus'));
 $('dCopy').onclick = () => copyText($('dStatus'));
 $('dAgain').onclick = () => {
   ITEMS.forEach(i => qty[i.id] = 0);
-  ['memo', 'last5', 'payAmt'].forEach(k => $(k).value = '');
+  ['memo', 'last5', 'payAmt', 'cashIn'].forEach(k => $(k).value = ''); $('cashOk').checked = $('transOk').checked = false;
   $('agree').checked = false; $('checkout').hidden = true; $('fallback').hidden = true; $('err').textContent = '';
   $('doneView').hidden = true; $('formView').hidden = false; $('cartbar').hidden = false;
   loadStock(); renderGrid(); refresh(); window.scrollTo({ top: 0 });
