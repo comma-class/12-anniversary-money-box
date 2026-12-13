@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逗點人存錢筒｜12 分校作品販售</title>
+<style>
+:root{--ink:#111;--blue:#1F3A68;--orange:#E8822A;--cream:#FBF6EE;--line:#E3DED5;--gray:#6B6B6B;--red:#C0392B}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);color:#fff;padding:36px 0 30px;text-align:center}
+header .eyebrow{font-size:13px;letter-spacing:.2em;color:#F6C48F;font-weight:700}
+header h1{margin:6px 0 8px;font-size:clamp(26px,5vw,38px)}
+header p{margin:0 auto;max-width:620px;color:#DCE4F2;font-size:15px}
+.notice{background:#fff;border-left:5px solid var(--orange);padding:12px 16px;margin:20px 0;font-size:14px;border-radius:6px}
+.notice b{color:var(--blue)}
+h2.sec{font-size:22px;color:var(--blue);margin:32px 0 14px;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:6px;height:22px;background:var(--orange);border-radius:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.item{background:#fff;border:2px solid var(--ink);min-width:0;display:flex;flex-direction:column;transition:box-shadow .15s}
+.item.sel{box-shadow:0 0 0 4px var(--orange)}
+.item.out{opacity:.55}
+.photo{aspect-ratio:1/1;background:#F1EEE8;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#A39C90;font-size:12px;position:relative;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.photo .ph{border:1.5px dashed #CFC8BB;border-radius:6px;padding:10px 14px;text-align:center}
+.no{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:1px 6px}
+.soldtag{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px}
+.body{padding:12px 12px 0;flex:1;display:flex;flex-direction:column}
+.body h3{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.35}
+.concept{font-size:13px;line-height:1.55;white-space:pre-line;margin:0 0 10px;flex:1}
+.concept.tbd,h3.tbd{color:#A39C90;font-weight:500}
+.foot{border-top:1px solid var(--ink);padding:6px 0 8px;font-size:12px}
+.buy{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#FAF8F4;border-top:1px solid var(--line)}
+.price{font-weight:800;color:var(--orange);font-size:15px}
+.price.tbd{color:#A39C90;font-size:15px;font-weight:600}
+.add{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.add.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.add:disabled{background:#eee;color:#999;border-color:#ccc;cursor:default}
+.step{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.step button{width:38px;height:36px;border:0;background:#fff;font-size:20px;cursor:pointer;color:var(--ink)}
+.step button:disabled{color:#ccc;cursor:default}
+.step span{min-width:30px;text-align:center;font-weight:700}
+.cartbar{position:sticky;bottom:0;background:var(--ink);color:#fff;z-index:5}
+.cartbar .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px;gap:12px}
+.cartbar b{color:#F6C48F;font-size:18px}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:disabled{background:#999;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+.panel h3{margin:0 0 14px;color:var(--blue);font-size:18px}
+table.sum{width:100%;border-collapse:collapse;font-size:15px}
+table.sum td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.sum td:last-child{text-align:right;white-space:nowrap}
+table.sum tr.total td{border:0;font-weight:800;font-size:18px;color:var(--blue);padding-top:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields .full{grid-column:1/-1}
+label.f{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
+label.f i{color:var(--red);font-style:normal}
+label.f small{font-weight:400;color:var(--gray)}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:11px 12px;font-size:16px;border:1.5px solid #CFC8BB;border-radius:8px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.invalid{border-color:var(--red)!important;background:#FFF6F5!important}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{flex:1;min-width:180px;border:1.5px solid #CFC8BB;border-radius:10px;padding:12px 14px;cursor:pointer;font-size:15px}
+.radios label:has(input:checked){border-color:var(--blue);background:#EEF3FB}
+.radios label small{display:block;color:var(--gray);font-size:13px;margin-left:24px}
+.bank{background:#EEF3FB;border-radius:10px;padding:14px 16px;font-size:15px}
+.bank .acct{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:.04em}
+.consent{font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.consent input{margin-top:5px;width:18px;height:18px}
+details{font-size:13px;color:var(--gray);margin-top:8px}
+.err{color:var(--red);font-weight:700;margin:10px 0 0;min-height:1em}
+.muted{color:var(--gray);font-size:14px}
+.empty{color:var(--gray);text-align:center;padding:16px}
+.done{text-align:center;padding:30px 0 10px}
+.done .big{font-size:28px;font-weight:800;color:var(--blue);margin:8px 0}
+.done .id{display:inline-block;background:var(--ink);color:#fff;padding:4px 14px;font-weight:700;letter-spacing:.06em}
+pre.fb{white-space:pre-wrap;background:#F6F4EF;padding:12px;border-radius:8px;font-size:13px;text-align:left}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+#zoom img{max-width:94vw;max-height:90vh}
+footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;letter-spacing:.1em}
+@media (max-width:640px){.body h3{font-size:14px}.concept{font-size:12px}.buy{padding:8px 10px}.add{padding:5px 10px;font-size:12px}.fields{grid-template-columns:1fr}.cartbar .wrap{font-size:14px}.btn{padding:10px 18px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">COMMA CLASS · 逗點人存錢筒</div>
+  <h1>12 分校・逗點人存錢筒</h1>
+  <p>每一間分校的孩子，都用自己的方式畫出一隻逗點人。<br>12 種作品、12 種理念，每一隻都只有一隻，賣完就沒有了。</p>
+</header>
+
+<main id="formView">
+<div class="wrap">
+  <div class="notice" id="topNotice">
+    <b>訂購方式：</b>在想要的作品按「加入購物車」 → 按下方「前往結帳」→ 填寫訂購人與<b>取貨（寄送）資訊</b>並送出。送出後請依畫面上的帳號完成匯款，確認收款後訂單才算成立。
+  </div>
+
+  <h2 class="sec">選擇作品</h2>
+  <div class="grid" id="grid"></div>
+
+  <section id="checkout" hidden>
+    <h2 class="sec">結帳</h2>
+
+    <div class="panel">
+      <h3>① 訂購明細</h3>
+      <table class="sum" id="sumTable"></table>
+    </div>
+
+    <div class="panel">
+      <h3>② 訂購人資料</h3>
+      <div class="fields">
+        <div><label class="f" for="buyer">訂購人姓名 <i>*</i></label><input type="text" id="buyer" autocomplete="name"></div>
+        <div><label class="f" for="phone">聯絡電話 <i>*</i> <small>手機優先</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+        <div class="full"><label class="f" for="email">電子郵件 <i>*</i> <small>寄送訂單確認與電子發票</small></label><input type="email" id="email" autocomplete="email"></div>
+        <div><label class="f" for="child">孩子姓名 <small>（班內生請填）</small></label><input type="text" id="child"></div>
+        <div><label class="f" for="school">所屬分校</label><select id="school"></select></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>③ 取貨資訊</h3>
+      <div class="radios" id="pickupRadios">
+        <label><input type="radio" name="pickup" value="宅配寄送"> 宅配寄送<small id="shipNote"></small></label>
+        <label><input type="radio" name="pickup" value="分校自取"> 分校自取<small>到貨後通知取貨</small></label>
+      </div>
+
+      <div id="shipBox" hidden style="margin-top:16px">
+        <div class="fields">
+          <div class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="same" style="width:18px;height:18px"><label for="same" style="font-size:14px">收件人同訂購人</label></div>
+          <div><label class="f" for="rName">收件人姓名 <i>*</i></label><input type="text" id="rName"></div>
+          <div><label class="f" for="rPhone">收件人電話 <i>*</i></label><input type="tel" id="rPhone" inputmode="tel"></div>
+          <div><label class="f" for="zip">郵遞區號 <i>*</i></label><input type="text" id="zip" inputmode="numeric" maxlength="6" placeholder="例：320"></div>
+          <div><label class="f" for="city">縣市 <i>*</i></label><select id="city"></select></div>
+          <div class="full"><label class="f" for="addr">詳細地址 <i>*</i> <small>鄉鎮區、路名、門牌、樓層</small></label><input type="text" id="addr" autocomplete="street-address" placeholder="例：中壢區領航北路二段339號3樓"></div>
+          <div class="full"><label class="f" for="time">方便收件時段</label>
+            <select id="time"><option>不指定</option><option>上午（13 點前）</option><option>下午（14–18 點）</option></select></div>
+        </div>
+      </div>
+
+      <div id="pickBox" hidden style="margin-top:16px">
+        <label class="f" for="pickSchool">取貨分校 <i>*</i></label>
+        <select id="pickSchool"></select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>④ 付款方式：匯款</h3>
+      <div class="bank" id="bankBox"></div>
+      <p class="muted" style="margin:10px 0 12px">可先送出訂單再匯款。若已匯款，請填寫下方資料方便對帳。</p>
+      <div class="fields">
+        <div><label class="f" for="last5">帳號末五碼</label><input type="text" id="last5" inputmode="numeric" maxlength="5"></div>
+        <div><label class="f" for="payDate">匯款日期</label><input type="text" id="payDate" placeholder="例：12/20"></div>
+        <div class="full"><label class="f" for="memo">備註</label><textarea id="memo" rows="2" placeholder="其他需要告訴我們的事"></textarea></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label class="consent"><input type="checkbox" id="agree"><span>我已閱讀並同意逗點教室依下方說明蒐集、使用我填寫的個人資料。<i style="color:var(--red);font-style:normal">*</i></span></label>
+      <details><summary>個人資料蒐集告知</summary>
+        <p>逗點國際教育事業股份有限公司依《個人資料保護法》蒐集您於本表單填寫之姓名、電話、電子郵件、收件地址及匯款資訊，僅用於處理本次存錢筒訂單、確認付款、商品寄送或通知取貨，以及開立電子發票。資料儲存於本公司雲端試算表，於本次活動結束後六個月內刪除，不提供給寄送所需之物流業者以外的第三人。您可向本公司申請查詢、更正或刪除您的個人資料；未提供必填資料將無法完成訂購與寄送。</p>
+      </details>
+      <div class="err" id="err"></div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn" id="submit" style="padding:14px 40px;font-size:18px">確認送出訂單</button>
+      </div>
+    </div>
+
+    <div class="panel" id="fallback" hidden>
+      <p id="fbMsg" style="margin-top:0;font-weight:700;color:var(--red)"></p>
+      <pre class="fb" id="fbText"></pre>
+      <button class="btn ghost" id="fbCopy">複製內容</button> <span class="muted" id="fbStatus"></span>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="cartbar" id="cartbar">
+  <div class="wrap">
+    <div>已選 <b id="cartQty">0</b> 件　合計 <b id="cartTotal">NT$ 0</b></div>
+    <button class="btn" id="goCheckout" disabled>前往結帳</button>
+  </div>
+</div>
+
+<main id="doneView" hidden>
+<div class="wrap" style="max-width:720px">
+  <div class="done">
+    <div style="font-size:44px">🎉</div>
+    <div class="big">訂單已送出，謝謝您！</div>
+    <div class="id" id="doneId"></div>
+    <p class="muted">請截圖或複製本頁資訊留存。</p>
+  </div>
+  <div class="panel"><h3>訂購明細</h3><table class="sum" id="doneSum"></table></div>
+  <div class="panel"><h3>取貨資訊</h3><div id="doneShip" style="font-size:15px;white-space:pre-line"></div></div>
+  <div class="panel"><h3>請完成匯款</h3><div class="bank" id="doneBank"></div>
+    <p class="muted" style="margin-bottom:0" id="doneDeadline"></p></div>
+  <div style="text-align:center;margin:10px 0 30px">
+    <button class="btn ghost" id="dCopy">複製訂單內容</button> <span class="muted" id="dStatus"></span><br><br>
+    <button class="btn" id="dAgain">再訂一筆</button>
+  </div>
+</div>
+</main>
+
+<div id="zoom" hidden><img alt=""></div>
+<footer>COMMA CLASS · 逗點教室</footer>
+
+<script>
+/* ========== 設定區：之後要改內容，改這裡就好 ========== */
+
+// 收單用的 Google Apps Script 網址（部署後貼進來）。留空時，送出會改成顯示可複製的訂單內容。
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz6ESUkBoKn85Z6OSTYgnfmOUR3gTzcyhIXQMO-0agw8NoSsh7Aq0ou_1QwbTwHIXoF5Q/exec';
+
+// 單價（NT$）。每件作品可以在下方 items 另外設定 price 覆蓋。填 null 表示價格待定。
+const PRICE = 1220;
+
+// 宅配運費（NT$，每筆訂單）。0 = 免運；null = 運費另行通知。
+const SHIP_FEE = 0;
+
+// 匯款期限文字，會顯示在送出後的畫面
+const PAY_DEADLINE = '請於下單後 3 天內完成匯款，逾期未匯款訂單將自動取消。';
+
+const BANK = { bank: '新光銀行 青埔分行（銀行代號 103）', acct: '1058108888828', name: '逗點國際教育事業股份有限公司' };
+
+// 12 間分校的作品。photo 填圖片檔名或網址（例如 'photos/01.jpg'），留空會顯示「照片待補」。
+const ITEMS = [
+  { id: '01', school: '青埔翱翔校', title: '', concept: '', photo: '' },
+  { id: '02', school: '青園展翅校', title: '', concept: '', photo: '' },
+  { id: '03', school: '文化極光校', title: '不可思議 Wonder', concept: 'Live Life and then Love Life\n好好生活，用心感受\n平凡的每一天，因你而充滿驚奇\n這些一點一滴都是來豐富你的生命', photo: '' },
+  { id: '04', school: '大園晨光校', title: '', concept: '', photo: '' },
+  { id: '05', school: '內壢森耀校', title: '', concept: '', photo: '' },
+  { id: '06', school: '竹北知行校', title: '', concept: '', photo: '' },
+  { id: '07', school: '快樂騰雲校', title: '狐兔騰雲・夢想無限', concept: '以尼克的智慧與茱蒂的勇氣，\n象徵騰雲孩子不被框架限制，\n累積每一份努力，乘著夢想的翅膀，\n飛向無限未來。', photo: '' },
+  { id: '08', school: '大園參天校', title: '', concept: '', photo: '' },
+  { id: '09', school: '園中方舟校', title: '', concept: '', photo: '' },
+  { id: '10', school: '青埔旭日校', title: '繪夢日光', concept: '一人一筆，繪出無限可能\n一筆一色，匯聚成旭日的光芒\n每個孩子都是獨一無二的色彩\n我們共同描繪充滿希望的未來', photo: '' },
+  { id: '11', school: '中壢心夢想校', title: '', concept: '', photo: '' },
+  { id: '12', school: '青埔升大校', title: '', concept: '', photo: '' },
+];
+
+const MAX_QTY = 1; // 每件作品都只有一隻
+
+/* ========== 以下為程式，一般不需要修改 ========== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => 'NT$ ' + Number(n).toLocaleString('en-US');
+const priceOf = it => it.price ?? PRICE;
+const nameOf = it => it.title || '作品名稱待補';
+const LIMIT = 1; // 每件作品的總數量（與試算表程式的 STOCK 相同）
+const SCHOOLS = ITEMS.map(i => i.school);
+const CITIES = ['桃園市','新竹市','新竹縣','臺北市','新北市','基隆市','宜蘭縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+const qty = Object.fromEntries(ITEMS.map(i => [i.id, 0]));
+let remain = Object.fromEntries(ITEMS.map(i => [i.id, LIMIT])); // 由試算表回傳的剩餘數量
+
+function renderGrid() {
+  $('grid').innerHTML = ITEMS.map(it => {
+    const left = remain[it.id];
+    const out = left === 0;
+    const p = priceOf(it);
+    return `<article class="item${qty[it.id] ? ' sel' : ''}${out ? ' out' : ''}" id="card${it.id}">
+      <div class="photo">${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(nameOf(it))}" loading="lazy" data-zoom>` : `<div class="ph">📷<br>照片待補</div>`}
+        <span class="no">No.${it.id}</span>${out ? '<span class="soldtag">已售完</span>' : (left != null ? '<span class="soldtag" style="background:var(--orange)">限量 1 隻</span>' : '')}</div>
+      <div class="body">
+        <h3 class="${it.title ? '' : 'tbd'}">${esc(nameOf(it))}</h3>
+        <p class="concept${it.concept ? '' : ' tbd'}">${esc(it.concept || '作品理念待補')}</p>
+        <div class="foot">逗點教室 – ${esc(it.school)}</div>
+      </div>
+      <div class="buy">
+        <span class="price${p == null ? ' tbd' : ''}">${p == null ? '價格待公布' : money(p)}</span>
+        ${out ? '<button class="add" disabled>已售完</button>' : `<button class="add${qty[it.id] ? ' on' : ''}" data-id="${it.id}" title="${qty[it.id] ? '再按一次取消' : ''}">${qty[it.id] ? '✓ 已加入' : '加入購物車'}</button>`}
+      </div></article>`;
+  }).join('');
+}
+
+function lines() { return ITEMS.filter(i => qty[i.id] > 0).map(i => ({ ...i, q: qty[i.id], p: priceOf(i) })); }
+function pickup() { return document.querySelector('input[name=pickup]:checked')?.value || ''; }
+function totals() {
+  const L = lines();
+  const n = L.reduce((a, l) => a + l.q, 0);
+  const priced = L.every(l => l.p != null);
+  const sub = priced ? L.reduce((a, l) => a + l.q * l.p, 0) : null;
+  const ship = pickup() === '宅配寄送' ? SHIP_FEE : 0;
+  const total = sub != null && ship != null ? sub + ship : null;
+  return { L, n, sub, ship, total };
+}
+const fmt = v => v == null ? '待確認' : money(v);
+function sumHTML(t) {
+  if (!t.n) return '<tr><td class="empty">尚未選擇作品</td></tr>';
+  return t.L.map(l => `<tr><td>No.${l.id} ${esc(nameOf(l))}<br><span class="muted">${esc(l.school)}</span></td><td>1 隻</td><td>${l.p == null ? '待確認' : money(l.p * l.q)}</td></tr>`).join('')
+    + (pickup() === '宅配寄送' ? `<tr><td>宅配運費</td><td></td><td>${SHIP_FEE == null ? '另行通知' : SHIP_FEE === 0 ? '已含' : money(SHIP_FEE)}</td></tr>` : '')
+    + `<tr class="total"><td>總金額</td><td>${t.n} 件</td><td>${fmt(t.total)}</td></tr>`;
+}
+function refresh() {
+  const t = totals();
+  $('cartQty').textContent = t.n;
+  $('cartTotal').textContent = t.n ? fmt(t.total) : 'NT$ 0';
+  $('goCheckout').disabled = !t.n;
+  $('sumTable').innerHTML = sumHTML(t);
+  if (!t.n) $('checkout').hidden = true;
+}
+
+$('grid').addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]');
+  if (z) { $('zoom').querySelector('img').src = z.src; $('zoom').hidden = false; return; }
+  const b = e.target.closest('button.add[data-id]'); if (!b) return;
+  const id = b.dataset.id;
+  qty[id] = qty[id] ? 0 : Math.min(MAX_QTY, remain[id] ?? MAX_QTY);
+  renderGrid(); refresh();
+});
+$('zoom').onclick = () => $('zoom').hidden = true;
+$('goCheckout').onclick = () => { $('checkout').hidden = false; refresh(); $('checkout').scrollIntoView({ behavior: 'smooth' }); };
+
+// 選單
+$('school').innerHTML = '<option value="">請選擇（非班內生可略過）</option>' + SCHOOLS.map(s => `<option>${s}</option>`).join('') + '<option>非班內生／逗點校友</option>';
+$('pickSchool').innerHTML = '<option value="">請選擇取貨分校</option>' + SCHOOLS.map(s => `<option>${s}</option>`).join('');
+$('city').innerHTML = '<option value="">請選擇</option>' + CITIES.map(c => `<option>${c}</option>`).join('');
+$('shipNote').textContent = SHIP_FEE == null ? '運費另行通知' : SHIP_FEE === 0 ? '售價已含運費' : '運費 ' + money(SHIP_FEE);
+const bankHTML = `${esc(BANK.bank)}<div class="acct">${esc(BANK.acct)}</div>戶名：${esc(BANK.name)}`;
+$('bankBox').innerHTML = bankHTML;
+
+document.querySelectorAll('input[name=pickup]').forEach(r => r.onchange = () => {
+  $('shipBox').hidden = pickup() !== '宅配寄送';
+  $('pickBox').hidden = pickup() !== '分校自取';
+  if (pickup() === '分校自取' && !$('pickSchool').value && $('school').value && SCHOOLS.includes($('school').value)) $('pickSchool').value = $('school').value;
+  refresh();
+});
+$('same').onchange = () => { if ($('same').checked) { $('rName').value = $('buyer').value; $('rPhone').value = $('phone').value; } };
+['buyer', 'phone'].forEach(k => $(k).addEventListener('input', () => { if ($('same').checked) { $('rName').value = $('buyer').value; $('rPhone').value = $('phone').value; } }));
+document.addEventListener('input', e => e.target.classList?.remove('invalid'));
+document.addEventListener('change', e => e.target.classList?.remove('invalid'));
+
+const v = id => $(id).value.trim();
+function validate() {
+  const bad = [];
+  const need = (id, ok = !!v(id)) => { if (!ok) { $(id).classList.add('invalid'); bad.push(id); } };
+  need('buyer');
+  need('phone', /^[0-9+\-\s()#]{8,}$/.test(v('phone')));
+  need('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')));
+  if (!pickup()) { bad.push('pickupRadios'); }
+  if (pickup() === '宅配寄送') { need('rName'); need('rPhone', /^[0-9+\-\s()#]{8,}$/.test(v('rPhone'))); need('zip', /^\d{3,6}$/.test(v('zip'))); need('city'); need('addr', v('addr').length >= 5); }
+  if (pickup() === '分校自取') need('pickSchool');
+  if (v('last5')) need('last5', /^\d{5}$/.test(v('last5')));
+  const msgs = [];
+  if (bad.includes('pickupRadios')) msgs.push('請選擇取貨方式');
+  if (bad.some(b => b !== 'pickupRadios')) msgs.push('請檢查標紅色的欄位');
+  if (!$('agree').checked) msgs.push('請勾選同意個人資料蒐集告知');
+  if (!totals().n) msgs.push('請先選擇作品');
+  return { msgs, first: bad[0] };
+}
+
+function shipText() {
+  return pickup() === '宅配寄送'
+    ? `宅配寄送\n收件人：${v('rName')}　${v('rPhone')}\n地址：${v('zip')} ${v('city')}${v('addr')}\n收件時段：${v('time')}`
+    : `分校自取：${v('pickSchool')}\n到貨後將以電話或 LINE 通知取貨`;
+}
+
+$('submit').onclick = async () => {
+  const { msgs, first } = validate();
+  $('err').textContent = msgs.join('；');
+  if (msgs.length) { if (first) $(first).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const t = totals();
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const orderId = 'PB' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const payload = {
+    orderId, buyer: v('buyer'), phone: v('phone'), email: v('email'), child: v('child'), school: v('school'),
+    pickup: pickup(), rName: v('rName'), rPhone: v('rPhone'), zip: v('zip'), city: v('city'), addr: v('addr'), time: v('time'), pickSchool: v('pickSchool'),
+    last5: v('last5'), payDate: v('payDate'), memo: v('memo'),
+    items: t.L.map(l => ({ id: l.id, school: l.school, title: nameOf(l), qty: l.q, price: l.p })),
+    shipFee: t.ship, total: t.total,
+  };
+  if (payload.pickup !== '宅配寄送') Object.assign(payload, { rName: '', rPhone: '', zip: '', city: '', addr: '', time: '' });
+  window._text = [`【逗點人存錢筒訂單】${orderId}`, `訂購人：${payload.buyer}　${payload.phone}`, `Email：${payload.email}`,
+    ...(payload.child || payload.school ? [`孩子／分校：${payload.child} ${payload.school}`] : []), '',
+    ...t.L.map(l => `・No.${l.id} ${nameOf(l)}（${l.school}）× ${l.q}`), `總金額：${fmt(t.total)}`, '', shipText(),
+    ...(payload.last5 ? ['', `匯款末五碼：${payload.last5}　日期：${payload.payDate}`] : []), ...(payload.memo ? ['備註：' + payload.memo] : [])].join('\n');
+
+  if (!SHEET_URL) { $('fbMsg').textContent = '（預覽模式）尚未連接 Google 試算表，訂單還沒有送出。以下是這筆訂單的內容：'; $('fbText').textContent = window._text; $('fallback').hidden = false; $('fallback').scrollIntoView({ behavior: 'smooth' }); return; }
+
+  const b = $('submit'); b.disabled = true; b.textContent = '送出中…';
+  try {
+    const r = await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (j.error === 'soldout') {
+      remain = j.remain || remain;
+      ITEMS.forEach(i => { if (remain[i.id] != null) qty[i.id] = Math.min(qty[i.id], remain[i.id]); });
+      renderGrid(); refresh();
+      $('err').textContent = '抱歉，有作品剛好被其他人訂走了，已從您的訂單移除，請確認後再送出。';
+      return;
+    }
+    if (!j.ok) throw new Error(j.error || 'failed');
+    showDone(orderId, t);
+  } catch (e) {
+    $('err').textContent = '送出失敗，請檢查網路後再試一次。';
+    $('fbMsg').textContent = '送出失敗，訂單尚未被收到。可以先複製以下內容，傳給分校櫃檯或稍後再試。';
+    $('fbText').textContent = window._text; $('fallback').hidden = false;
+  } finally { b.disabled = false; b.textContent = '確認送出訂單'; }
+};
+
+function showDone(orderId, t) {
+  $('doneId').textContent = '訂單編號 ' + orderId;
+  $('doneSum').innerHTML = sumHTML(t);
+  $('doneShip').textContent = shipText();
+  $('doneBank').innerHTML = bankHTML + `<div style="margin-top:8px">應付金額：<b>${fmt(t.total)}</b></div>`;
+  $('doneDeadline').textContent = PAY_DEADLINE + (t.total == null ? ' 實際金額（含運費）將另行通知您。' : '');
+  $('formView').hidden = true; $('cartbar').hidden = true; $('doneView').hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
+async function copyText(st) { try { await navigator.clipboard.writeText(window._text || ''); st.textContent = '已複製'; } catch { st.textContent = '複製失敗，請手動選取'; } }
+$('fbCopy').onclick = () => copyText($('fbStatus'));
+$('dCopy').onclick = () => copyText($('dStatus'));
+$('dAgain').onclick = () => {
+  ITEMS.forEach(i => qty[i.id] = 0);
+  ['last5', 'payDate', 'memo'].forEach(k => $(k).value = '');
+  $('agree').checked = false; $('checkout').hidden = true; $('fallback').hidden = true; $('err').textContent = '';
+  $('doneView').hidden = true; $('formView').hidden = false; $('cartbar').hidden = false;
+  loadStock(); renderGrid(); refresh(); window.scrollTo({ top: 0 });
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').hidden = true; });
+
+async function loadStock() {
+  if (!SHEET_URL) return;
+  try { const j = await (await fetch(SHEET_URL)).json(); if (j.ok) { remain = j.remain || {}; renderGrid(); } } catch {}
+}
+
+renderGrid(); refresh(); loadStock();
+</script>
+</body>
+</html>
