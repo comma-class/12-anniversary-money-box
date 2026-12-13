@@ -81,6 +81,8 @@ details{font-size:13px;color:var(--gray);margin-top:8px}
 .change{display:flex;justify-content:space-between;align-items:center;background:#FFF6E8;border-radius:10px;padding:14px 16px;margin:12px 0;font-weight:700;color:#8A4B0F}.change b{font-size:24px;color:#B4531A}.change.neg b{color:var(--red);font-size:16px}
 .chk{display:flex;gap:12px;align-items:center;border:1.5px solid #D9E0E8;background:#F6F8FA;border-radius:10px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer}.chk input{width:22px;height:22px}
 .chk:has(input:checked){border-color:#3C8D5A;background:#EEF8F0}
+.mail{margin:14px auto 0;max-width:520px;border-radius:10px;padding:10px 14px;font-size:15px}
+.mail.ok{background:#EEF8F0;color:#1E5E36}.mail.fail{background:#FFF1EF;color:#7A1E14;border:1.5px solid var(--red)}
 .okpay{background:#EEF8F0;border:2px solid #3C8D5A;border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.8}
 .cash{background:#FFF6E8;border:2px solid var(--orange);border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.8}
 pre.fb{white-space:pre-wrap;background:#F6F4EF;padding:12px;border-radius:8px;font-size:13px;text-align:left}
@@ -117,7 +119,7 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
       <div class="fields">
         <div><label class="f" for="buyer">訂購人姓名 <i>*</i></label><input type="text" id="buyer" autocomplete="name"></div>
         <div><label class="f" for="phone">聯絡電話 <i>*</i> <small>手機優先</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
-        <div class="full"><label class="f" for="email">電子郵件 <i>*</i> <small>寄送訂單確認與電子發票</small></label><input type="email" id="email" autocomplete="email"></div>
+        <div class="full"><label class="f" for="email">電子郵件 <i>*</i> <small>訂單確認信會寄到這裡，請跟顧客確認拼字</small></label><input type="email" id="email" autocomplete="email"></div>
         <div class="full"><label class="f" for="carrier">手機條碼載具 <small>（選填，「/」開頭共 8 碼，沒有可以不填）</small></label><input type="text" id="carrier" maxlength="8" placeholder="例：/ABC1234" autocapitalize="characters" autocomplete="off"></div>
         <div><label class="f" for="child">孩子姓名 <small>（班內生請填）</small></label><input type="text" id="child"></div>
         <div><label class="f" for="school">所屬分校</label><select id="school"></select></div>
@@ -174,7 +176,7 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
     </div>
 
     <div class="panel">
-      <label class="consent"><input type="checkbox" id="agree"><span>我已閱讀並同意逗點教室依下方說明蒐集、使用我填寫的個人資料。<i style="color:var(--red);font-style:normal">*</i></span></label>
+      <label class="consent"><input type="checkbox" id="agree"><span>已向顧客說明，並取得同意依下方說明蒐集、使用其個人資料。<i style="color:var(--red);font-style:normal">*</i></span></label>
       <details><summary>個人資料蒐集告知</summary>
         <p>逗點國際教育事業股份有限公司依《個人資料保護法》蒐集您於本表單填寫之姓名、電話、電子郵件、收件地址及匯款資訊，僅用於處理本次存錢筒訂單、確認付款、商品寄送或通知取貨，以及開立電子發票。資料儲存於本公司雲端試算表，於本次活動結束後六個月內刪除，不提供給寄送所需之物流業者以外的第三人。您可向本公司申請查詢、更正或刪除您的個人資料；未提供必填資料將無法完成訂購與寄送。</p>
       </details>
@@ -203,22 +205,22 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
 <main id="doneView" hidden>
 <div class="wrap" style="max-width:720px">
   <div class="done">
-    <div style="font-size:44px" id="doneIcon">🎉</div>
-    <div class="big" id="doneTitle">訂單已送出，謝謝您！</div>
+    <div style="font-size:44px">✅</div>
+    <div class="big">訂單完成</div>
     <div class="id" id="doneId"></div>
-    <p class="muted">請截圖或複製本頁資訊留存。</p>
+    <div class="mail" id="doneMail"></div>
   </div>
   <div class="panel"><h3>訂購明細</h3><table class="sum" id="doneSum"></table></div>
   <div class="panel"><h3>取貨資訊</h3><div id="doneShip" style="font-size:15px;white-space:pre-line"></div></div>
   <div class="panel" id="donePayT">
-    <div class="okpay">🏦 <b>匯款</b><br>帳號末五碼：<b id="doneL5"></b><br>匯款金額：<b id="doneAmt"></b><br><span class="muted">總部核對入帳後即完成。</span></div>
+    <div class="okpay">🏦 <b>匯款</b><br>帳號末五碼：<b id="doneL5"></b><br>匯款金額：<b id="doneAmt"></b><br><span class="muted">付款狀態：待核對（核對入帳後請到試算表改成「已付款」）</span></div>
   </div>
   <div class="panel" id="donePayC" hidden>
     <div class="okpay">💵 <b>已收現金</b><br>實收：<b id="doneIn"></b><br>找零：<b id="doneChange"></b></div>
   </div>
   <div style="text-align:center;margin:10px 0 30px">
-    <button class="btn ghost" id="dCopy">複製訂單內容</button> <span class="muted" id="dStatus"></span><br><br>
-    <button class="btn" id="dAgain">再訂一筆</button>
+    <button class="btn" id="dAgain" style="padding:14px 40px;font-size:18px">下一筆訂單 →</button><br><br>
+    <button class="btn ghost" id="dCopy">複製訂單內容</button> <span class="muted" id="dStatus"></span>
   </div>
 </div>
 </main>
@@ -441,7 +443,7 @@ $('submit').onclick = async () => {
       return;
     }
     if (!j.ok) throw new Error(j.error || 'failed');
-    showDone(orderId, t);
+    showDone(orderId, t, j.mail);
   } catch (e) {
     $('err').textContent = '送出失敗，請檢查網路後再試一次。';
     $('fbMsg').textContent = '送出失敗，訂單尚未被收到。可以先複製以下內容，傳給分校櫃檯或稍後再試。';
@@ -449,9 +451,11 @@ $('submit').onclick = async () => {
   } finally { b.disabled = false; b.textContent = '完成訂單'; }
 };
 
-function showDone(orderId, t) {
+function showDone(orderId, t, mail) {
+  const m = $('doneMail');
+  m.className = 'mail ' + (mail === 'sent' ? 'ok' : 'fail');
+  m.textContent = mail === 'sent' ? '📧 確認信已寄到 ' + v('email') : '⚠️ 訂單已存進試算表，但確認信沒有寄出，請另外告知顧客訂單內容（可按下方「複製訂單內容」）。';
   $('doneId').textContent = '訂單編號 ' + orderId;
-  $('doneTitle').textContent = '訂單已送出，謝謝您！';
   $('doneSum').innerHTML = sumHTML(t);
   $('doneShip').textContent = shipText();
   const cash = payMethod() === '現金';
