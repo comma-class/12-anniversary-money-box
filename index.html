@@ -24,8 +24,8 @@ h2.sec::before{content:"";width:6px;height:22px;background:var(--orange);border-
 .item{background:#fff;border:2px solid var(--ink);min-width:0;display:flex;flex-direction:column;transition:box-shadow .15s}
 .item.sel{box-shadow:0 0 0 4px var(--orange)}
 .item.out{opacity:.55}
-.photo{aspect-ratio:1/1;background:#F1EEE8;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#A39C90;font-size:12px;position:relative;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.photo{aspect-ratio:4/5;background:#F1EEE8;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#A39C90;font-size:12px;position:relative;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;cursor:zoom-in}
 .photo .ph{border:1.5px dashed #CFC8BB;border-radius:6px;padding:10px 14px;text-align:center}
 .no{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:1px 6px}
 .soldtag{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px}
@@ -244,16 +244,16 @@ const SHIP_FEE = 0;
 
 // 12 間分校的作品。photo 填圖片檔名或網址（例如 'photos/01.jpg'），留空會顯示「照片待補」。
 const ITEMS = [
-  { id: '01', school: '青埔翱翔校', title: '拾星者', concept: '每個孩子心中都有一片星空，逗點人拾起勇氣、好奇與希望，陪伴孩子探索夢想，找到屬於自己的光。', photo: '' },
-  { id: '02', school: '青園展翅校', title: 'Beyond the Comma 未完的逗點', concept: '十二年不是句點，而是由無數雙小手共同留下的逗點，延續著教育、成長與未來的無限可能。', photo: '' },
+  { id: '01', school: '青埔翱翔校', title: '拾星者', concept: '每個孩子心中都有一片星空，逗點人拾起勇氣、好奇與希望，陪伴孩子探索夢想，找到屬於自己的光。', photo: 'photos/01.jpg' },
+  { id: '02', school: '青園展翅校', title: 'Beyond the Comma 未完的逗點', concept: '十二年不是句點，而是由無數雙小手共同留下的逗點，延續著教育、成長與未來的無限可能。', photo: 'photos/02.jpg' },
   { id: '03', school: '文化極光校', title: '不可思議 Wonder', concept: 'Live Life and then Love Life\n好好生活，用心感受\n平凡的每一天，因你而充滿驚奇\n這些一點一滴都是來豐富你的生命', photo: '' },
-  { id: '04', school: '大園晨光校', title: '熱血小宇宙', concept: '紅色象徵教育的熱情，藍色大眼睛代表探索的好奇心，繽紛星星象徵獨特天賦，自由的線條代表不設限的想像。教育不是塑造相同的模樣，而是讓每個孩子找到自己的色彩，勇敢做自己，盡情發光。', photo: '' },
-  { id: '05', school: '內壢森耀校', title: '閃耀的你', concept: '森耀是一座大森林\n所有寶貝都能成為最耀眼自己的北極星', photo: '' },
-  { id: '06', school: '竹北知行校', title: '蟻起同心', concept: '一隻螞蟻的力量有限，一群螞蟻卻能創造無限可能。透過分工與合作，凝聚團隊力量，朝著共同的目標前進。', photo: '' },
-  { id: '07', school: '快樂騰雲校', title: '狐兔騰雲・夢想無限', concept: '以尼克的智慧與茱蒂的勇氣，\n象徵騰雲孩子不被框架限制，\n累積每一份努力，乘著夢想的翅膀，\n飛向無限未來。', photo: '' },
+  { id: '04', school: '大園晨光校', title: '熱血小宇宙', concept: '紅色象徵教育的熱情，藍色大眼睛代表探索的好奇心，繽紛星星象徵獨特天賦，自由的線條代表不設限的想像。教育不是塑造相同的模樣，而是讓每個孩子找到自己的色彩，勇敢做自己，盡情發光。', photo: 'photos/04.jpg' },
+  { id: '05', school: '內壢森耀校', title: '閃耀的你', concept: '森耀是一座大森林\n所有寶貝都能成為最耀眼自己的北極星', photo: 'photos/05.jpg' },
+  { id: '06', school: '竹北知行校', title: '蟻起同心', concept: '一隻螞蟻的力量有限，一群螞蟻卻能創造無限可能。透過分工與合作，凝聚團隊力量，朝著共同的目標前進。', photo: 'photos/06.jpg' },
+  { id: '07', school: '快樂騰雲校', title: '狐兔騰雲・夢想無限', concept: '以尼克的智慧與茱蒂的勇氣，\n象徵騰雲孩子不被框架限制，\n累積每一份努力，乘著夢想的翅膀，\n飛向無限未來。', photo: 'photos/07.jpg' },
   { id: '08', school: '大園參天校', title: '飽參一頓', concept: '存錢與學習就像植物生長，每天投幣累積知識與習慣的養分，就能讓正面的嫩芽小樹苗穩穩扎根，在背面長成參天大樹！', photo: '' },
   { id: '09', school: '園中方舟校', title: '乘風破浪', concept: '海浪象徵著在學習旅程中的起伏與挑戰，成長的道路並非總是一帆風順，我們期盼你們都能不畏風浪、勇敢探索，即使面對未知與挑戰，也能堅定地朝著自己的目標前進，航向屬於自己的未來。', photo: '' },
-  { id: '10', school: '青埔旭日校', title: '繪夢日光', concept: '一人一筆，繪出無限可能\n一筆一色，匯聚成旭日的光芒\n每個孩子都是獨一無二的色彩\n我們共同描繪充滿希望的未來', photo: '' },
+  { id: '10', school: '青埔旭日校', title: '繪夢日光', concept: '一人一筆，繪出無限可能\n一筆一色，匯聚成旭日的光芒\n每個孩子都是獨一無二的色彩\n我們共同描繪充滿希望的未來', photo: 'photos/10.jpg' },
   { id: '11', school: '中壢心夢想校', title: '武限可能', concept: '夢想不是一蹴可幾，而是日積月累。\n每一枚硬幣，象徵每一份努力；\n每一次投入，都是對未來的期許。\n穿上武陵制服的逗點人，承載著對夢想的嚮往，也象徵教育的無限可能。願每個孩子都能累積自己的力量，突破想像，成就屬於自己的精彩未來。', photo: '' },
   { id: '12', school: '青埔升大校', title: '四季有序，成長有跡', concept: '每個季節，都有值得珍藏的風景。每段足跡，都在累積成長的力量。\n願陪伴每個孩子走過不同風景，慢慢成為更好的自己。', photo: '' },
 ];
