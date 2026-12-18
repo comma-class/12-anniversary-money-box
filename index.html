@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--gray);font-size:12px;padding:30px 0 40px;le
     <div class="tag">COMMA CLASS · 12TH ANNIVERSARY</div>
     <h1>逗點人存錢筒</h1>
     <p class="banner-sub">每一間分校，都用自己的方式畫出一隻逗點人。<br>把分校的故事與期許畫進一隻存錢筒裡。</p>
-    <div class="banner-meta"><span>🎨 12 分校原創作品</span><span>💰 每隻 NT$1,220（含運）</span><span>✨ 每款限量 1 隻</span></div>
+    <div class="banner-meta"><span>🎨 12 分校原創作品</span><span>💰 每隻 NT$1,220・免運費</span><span>✨ 每款限量 1 隻</span></div>
     <a class="banner-cta" href="#grid" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'});return false">立即選購 ↓</a>
   </div>
 </header>
@@ -332,7 +332,7 @@ const fmt = v => v == null ? '待確認' : money(v);
 function sumHTML(t) {
   if (!t.n) return '<tr><td class="empty">尚未選擇作品</td></tr>';
   return t.L.map(l => `<tr><td>No.${l.id} ${esc(nameOf(l))}<br><span class="muted">${esc(whoOf(l))}</span></td><td>1 隻</td><td>${l.p == null ? '待確認' : money(l.p * l.q)}</td></tr>`).join('')
-    + (pickup() === '宅配寄送' ? `<tr><td>宅配運費</td><td></td><td>${SHIP_FEE == null ? '另行通知' : SHIP_FEE === 0 ? '已含' : money(SHIP_FEE)}</td></tr>` : '')
+    + (pickup() === '宅配寄送' ? `<tr><td>宅配運費</td><td></td><td>${SHIP_FEE == null ? '另行通知' : SHIP_FEE === 0 ? '免運費' : money(SHIP_FEE)}</td></tr>` : '')
     + `<tr class="total"><td>總金額</td><td>${t.n} 件</td><td>${fmt(t.total)}</td></tr>`;
 }
 function refresh() {
@@ -365,7 +365,7 @@ $('city').onchange = () => {
   $('dist').innerHTML = '<option value="">' + (L.length ? '請選擇' : '請先選縣市') + '</option>' + L.map(d => `<option>${d[0]}</option>`).join('');
   $('dist').disabled = !L.length;
 };
-$('shipNote').textContent = SHIP_FEE == null ? '運費另行通知' : SHIP_FEE === 0 ? '售價已含運費' : '運費 ' + money(SHIP_FEE);
+$('shipNote').textContent = SHIP_FEE == null ? '運費另行通知' : SHIP_FEE === 0 ? '免運費' : '運費 ' + money(SHIP_FEE);
 const num = id => Number(v(id).replace(/[,\s]/g, ''));
 function calcChange() {
   const due = totals().total || 0, got = num('cashIn');
